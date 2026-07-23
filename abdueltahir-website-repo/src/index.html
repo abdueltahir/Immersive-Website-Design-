@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Abdu Eltahir — Mechanical & Aerospace Engineer. NDT Engineer at AWS, former Boeing Flight Test Engineer. Portfolio of engineering projects and professional experience.">
+    <meta name="keywords" content="Abdu Eltahir, mechanical engineer, aerospace engineer, NDT engineer, AWS, Boeing, portfolio">
+    <meta name="author" content="Abdu Eltahir">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Abdu Eltahir — Engineer">
+    <meta property="og:description" content="Mechanical & Aerospace Engineer building at the intersection of precision systems, intelligent design, and critical infrastructure.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="http://abdueltahir.com">
+    <link rel="canonical" href="http://abdueltahir.com">
+    <title>Abdu Eltahir — Engineer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+    <style>
+/* ========== THEME VARIABLES ========== */
+:root, [data-theme="dark"] {
+    --bg: #0a0a12;
+    --bg-secondary: #0f0f1e;
+    --surface: rgba(15, 15, 30, 0.7);
+    --surface-border: rgba(139, 92, 246, 0.15);
+    --text: #e8e8f0;
+    --text-muted: #8888a0;
+    --accent-teal: #06d6a0;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-gold: #f59e0b;
+    --accent-cyan: #06b6d4;
+    --glass-bg: rgba(15, 15, 30, 0.6);
+    --glass-border: rgba(139, 92, 246, 0.2);
+    --glass-blur: 20px;
+    --nav-bg: rgba(10, 10, 18, 0.8);
+    --transition-theme: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme="light"] {
+    --bg: #f8f9fc;
+    --bg-secondary: #eef0f5;
+    --surface: rgba(255, 255, 255, 0.8);
+    --surface-border: rgba(139, 92, 246, 0.1);
+    --text: #1a1a2e;
+    --text-muted: #64648a;
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(139, 92, 246, 0.15);
+    --nav-bg: rgba(248, 249, 252, 0.85);
+}
+
+/* ========== RESET & BASE ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: clamp(14px, 1.1vw, 18px); }
+body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+    transition: background var(--transition-theme), color var(--transition-theme);
+}
+
+/* ========== CUSTOM CURSOR ========== */
+.cursor-dot {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--accent-teal); border-radius: 50%;
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.3s;
+}
+.cursor-ring {
+    position: fixed; width: 40px; height: 40px;
+    border: 1.5px solid var(--accent-purple); border-radius: 50%;
+    pointer-events: none; z-index: 99998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s;
+}
+.cursor-ring.hovering { width: 60px; height: 60px; border-color: var(--accent-pink); }
+@media (max-width: 768px) { .cursor-dot, .cursor-ring { display: none; } body { cursor: auto; } }
+
+/* ========== PRELOADER ========== */
+.preloader {
+    position: fixed; inset: 0; z-index: 100000;
+    background: var(--bg); display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 2rem;
+    transition: opacity 0.6s ease, visibility 0.6s;
+    animation: preloaderHide 0.6s ease 3s forwards;
+}
+@keyframes preloaderHide { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.preloader-ring {
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--accent-teal); border-right-color: var(--accent-purple);
+    animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.preloader-text { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ========== SVG LIQUID FILTER ========== */
+.liquid-filter { position: absolute; width: 0; height: 0; }
+
+/* ========== NAVIGATION ========== */
+nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 1.2rem 3rem; display: flex; justify-content: space-between; align-items: center;
+    background: var(--nav-bg); backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border);
+    transform: translateY(-100%); opacity: 0;
+    transition: transform 0.6s ease, opacity 0.6s ease, background var(--transition-theme);
+}
+nav.visible { transform: translateY(0); opacity: 1; }
+.nav-logo { font-weight: 900; font-size: 1.3rem; color: var(--text); text-decoration: none; letter-spacing: -0.03em; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    transition: color 0.3s; position: relative;
+}
+.nav-links a:hover { color: var(--accent-teal); }
+.nav-right { display: flex; align-items: center; gap: 1rem; }
+
+/* ========== THEME TOGGLE ========== */
+.theme-toggle {
+    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--glass-border);
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.3s; font-size: 1.1rem; color: var(--text);
+}
+.theme-toggle:hover { border-color: var(--accent-gold); transform: scale(1.1); }
+
+/* ========== INTERACTIVE ORB ========== */
+.interactive-orb {
+    position: fixed; top: 80px; right: 30px; width: 50px; height: 50px;
+    border-radius: 50%; z-index: 999; cursor: grab;
+    background: radial-gradient(circle at 30% 30%, var(--accent-teal), var(--accent-purple), var(--accent-pink));
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+    transition: box-shadow 0.3s;
+    animation: orbFloat 6s ease-in-out infinite;
+}
+.interactive-orb:hover { box-shadow: 0 0 50px rgba(139, 92, 246, 0.6); }
+@keyframes orbFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-15px) scale(1.05); }
+}
+
+/* ========== HERO ========== */
+.hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 6rem 3rem;
+}
+#shader-canvas { position: absolute; inset: 0; z-index: 0; }
+.hero-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at 50% 50%, transparent 0%, var(--bg) 75%);
+    transition: background var(--transition-theme);
+}
+.hero-content { position: relative; z-index: 2; text-align: center; max-width: 900px; }
+.hero-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    color: var(--accent-teal); letter-spacing: 0.3em; text-transform: uppercase;
+    margin-bottom: 2rem; opacity: 0; animation: fadeInUp 0.8s ease 3.2s forwards;
+}
+.hero-name {
+    font-size: clamp(3.5rem, 11vw, 9rem); font-weight: 900;
+    letter-spacing: -0.04em; line-height: 0.9; margin-bottom: 1.5rem;
+    filter: url(#liquid-text);
+}
+.hero-name .char { display: inline-block; opacity: 0; animation: charReveal 0.6s ease forwards; }
+.hero-name .char-i { position: relative; display: inline-block; }
+.hero-name .exclaim { display: none; color: var(--accent-gold); }
+.hero-name .word { display: block; }
+.hero-name .word:first-child {
+    background: linear-gradient(135deg, var(--accent-teal), var(--accent-cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-name .word:last-child {
+    background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+@keyframes charReveal { to { opacity: 1; transform: translateY(0); } }
+.hero-tagline {
+    font-size: clamp(1rem, 2vw, 1.3rem); color: var(--text-muted);
+    font-weight: 300; max-width: 600px; margin: 0 auto 3rem; line-height: 1.7;
+    opacity: 0; animation: fadeInUp 0.8s ease 3.8s forwards;
+}
+.hero-scroll {
+    opacity: 0; animation: fadeInUp 0.8s ease 4.2s forwards;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+}
+.hero-scroll span { font-family: 'JetBrains Mono'; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.2em; text-transform: uppercase; }
+.scroll-line { width: 1px; height: 50px; background: var(--surface-border); position: relative; overflow: hidden; }
+.scroll-line::after {
+    content: ''; position: absolute; top: -100%; left: 0; width: 100%; height: 100%;
+    background: var(--accent-teal); animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0% { top: -100%; } 50% { top: 100%; } 100% { top: 100%; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ========== SECTIONS GLOBAL ========== */
+section { padding: 8rem 3rem; position: relative; }
+.section-label {
+    font-family: 'JetBrains Mono'; font-size: 0.7rem;
+    color: var(--accent-teal); letter-spacing: 0.3em; text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+.section-title {
+    font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800;
+    letter-spacing: -0.03em; margin-bottom: 3rem;
+    background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ========== ABOUT ========== */
+.about-grid { display: grid; grid-template-columns: 300px 1fr; gap: 4rem; max-width: 1100px; margin: 0 auto; align-items: start; }
+.about-image { border-radius: 12px; overflow: hidden; position: relative; }
+.about-image img { width: 100%; display: block; border-radius: 12px; }
+.about-image::after {
+    content: ''; position: absolute; inset: 0; border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(135deg, rgba(6,214,160,0.05), rgba(139,92,246,0.05));
+}
+.about-text p { color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.8; }
+.about-stats { display: flex; gap: 3rem; margin-top: 2rem; }
+.stat-number { font-size: 2.5rem; font-weight: 800; color: var(--accent-teal); }
+.stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+@media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; } .about-image { max-width: 250px; } }
+
+/* ========== LIGHTNING BOLT ========== */
+.lightning-container {
+    position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 200px; pointer-events: none; z-index: 10;
+}
+.lightning-bolt { stroke: var(--accent-gold); stroke-width: 3; fill: none;
+    stroke-dasharray: 300; stroke-dashoffset: 300;
+    filter: drop-shadow(0 0 8px var(--accent-gold));
+}
+
+/* ========== EXPERIENCE (Horizontal Scroll) ========== */
+.experience { overflow: hidden; }
+.experience-header { max-width: 1200px; margin: 0 auto 2rem; padding: 0 2rem; }
+.horiz-wrapper { position: relative; min-height: 100vh; }
+.horiz-track { display: flex; gap: 2rem; padding: 2rem; width: max-content; }
+.exp-card {
+    width: 380px; min-height: 320px; padding: 2.5rem;
+    background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border); border-radius: 16px;
+    transition: transform 0.4s ease, border-color 0.4s, box-shadow 0.4s, background var(--transition-theme);
+    will-change: transform;
+}
+.exp-card:hover { border-color: var(--accent-purple); box-shadow: 0 20px 60px rgba(139,92,246,0.1); }
+.exp-year { font-family: 'JetBrains Mono'; font-size: 0.7rem; color: var(--accent-teal); letter-spacing: 0.15em; margin-bottom: 0.5rem; }
+.exp-company { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+.exp-role { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text); }
+.exp-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 1.5rem; }
+.exp-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.exp-tag {
+    font-size: 0.65rem; padding: 0.3rem 0.7rem; border-radius: 20px;
+    background: rgba(6,214,160,0.1); border: 1px solid rgba(6,214,160,0.2);
+    color: var(--accent-teal); font-weight: 500;
+}
+
+/* ========== ACADEMIA (Animated Projects) ========== */
+.academia { max-width: 1200px; margin: 0 auto; }
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
+.project-card {
+    background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border); border-radius: 16px;
+    overflow: hidden; transition: all 0.4s ease; will-change: transform;
+}
+.project-card:hover { border-color: var(--accent-purple); transform: translateY(-5px); box-shadow: 0 20px 60px rgba(139,92,246,0.1); }
+.project-animation {
+    width: 100%; height: 200px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(6,214,160,0.03), rgba(139,92,246,0.05));
+    border-bottom: 1px solid var(--glass-border); position: relative; overflow: hidden;
+}
+.project-animation svg { width: 80%; height: 80%; }
+.project-body { padding: 1.5rem; }
+.project-category { font-family: 'JetBrains Mono'; font-size: 0.65rem; color: var(--accent-teal); letter-spacing: 0.1em; margin-bottom: 0.5rem; text-transform: uppercase; }
+.project-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text); }
+.project-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+.project-link {
+    font-size: 0.75rem; color: var(--accent-purple); text-decoration: none;
+    font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: color 0.3s, gap 0.3s;
+}
+.project-link:hover { color: var(--accent-pink); gap: 0.75rem; }
+
+/* ========== TECH STACK ========== */
+.tech-stack { margin: 3rem 0; }
+.tech-stack-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; }
+.tech-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tech-pill {
+    font-size: 0.7rem; padding: 0.4rem 1rem; border-radius: 20px;
+    background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.15);
+    color: var(--accent-purple); font-weight: 500; transition: all 0.3s;
+}
+.tech-pill:hover { background: rgba(139,92,246,0.15); transform: translateY(-2px); }
+
+/* ========== PERSONAL ========== */
+.interests-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; max-width: 1000px; }
+.interest-card {
+    padding: 2rem; border-radius: 12px; text-align: center;
+    background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border); transition: all 0.3s;
+}
+.interest-card:hover { border-color: var(--accent-teal); transform: translateY(-3px); }
+.interest-icon { font-size: 2rem; margin-bottom: 1rem; }
+.interest-name { font-weight: 600; font-size: 0.9rem; }
+
+/* ========== CONTACT ========== */
+.contact { text-align: center; }
+.contact-links { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+.contact-link {
+    padding: 0.8rem 2rem; border-radius: 30px; text-decoration: none;
+    font-weight: 600; font-size: 0.85rem; transition: all 0.3s;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    color: var(--text); display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.contact-link:hover { border-color: var(--accent-teal); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(6,214,160,0.1); }
+.resume-btn {
+    background: linear-gradient(135deg, var(--accent-teal), var(--accent-cyan));
+    border: none; color: #0a0a12; font-weight: 700;
+}
+.resume-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 40px rgba(6,214,160,0.2); }
+
+/* ========== FOOTER ========== */
+footer { padding: 3rem; text-align: center; border-top: 1px solid var(--glass-border); }
+footer p { color: var(--text-muted); font-size: 0.75rem; }
+
+/* ========== REVEAL ANIMATION ========== */
+.reveal { opacity: 0; transform: translateY(40px); }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    section { padding: 5rem 1.5rem; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .about-stats { gap: 1.5rem; }
+    .exp-card { width: 300px; }
+}
+    </style>
+</head>
+<body>
+<!-- SVG FILTERS -->
+<svg class="liquid-filter">
+    <defs>
+        <filter id="liquid-text">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" seed="1">
+                <animate attributeName="baseFrequency" values="0.015;0.025;0.015" dur="8s" repeatCount="indefinite"/>
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </defs>
+</svg>
+
+<!-- PRELOADER -->
+<div class="preloader">
+    <div class="preloader-ring"></div>
+    <div class="preloader-text">AE.</div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- INTERACTIVE ORB -->
+<div class="interactive-orb" id="orb"></div>
+
+<!-- NAVIGATION -->
+<nav>
+    <a href="#" class="nav-logo">AE.</a>
+    <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#academia">Academia</a></li>
+        <li><a href="#personal">Personal</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+        <div class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <canvas id="shader-canvas"></canvas>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-label">Engineer · Builder · Explorer</div>
+        <h1 class="hero-name">
+            <span class="word" id="firstName"></span>
+            <span class="word" id="lastName"></span>
+        </h1>
+        <p class="hero-tagline">Mechanical & Aerospace Engineer building at the intersection of precision systems, intelligent design, and critical infrastructure.</p>
+        <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <div class="section-label reveal">01 — About</div>
+    <h2 class="section-title reveal">Who am I?</h2>
+    <div class="about-grid">
+        <div class="about-image reveal"><img src="assets/images/headshot-bw.jpg" alt="Abdu Eltahir"></div>
+        <div class="about-text">
+            <p class="reveal">I'm an engineer who thrives at the intersection of precision engineering and critical systems. My work ensures the structural integrity of infrastructure that millions rely on — the kind of work where getting it right isn't optional.</p>
+            <p class="reveal">From flight-testing the 777X at Boeing to simulating autonomous highway merging at GWU, I've built my career around solving problems at the boundary of physical systems and intelligent design.</p>
+            <p class="reveal">Now at AWS, I apply advanced nondestructive testing methodologies across critical data center infrastructure — keeping the cloud running at the physical layer.</p>
+            <div class="about-stats reveal">
+                <div class="stat"><div class="stat-number">4+</div><div class="stat-label">Years in Industry</div></div>
+                <div class="stat"><div class="stat-number">3</div><div class="stat-label">Boeing Summers</div></div>
+                <div class="stat"><div class="stat-number">7</div><div class="stat-label">Published Projects</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+    <div class="experience-header">
+        <div class="section-label reveal">02 — Experience</div>
+        <h2 class="section-title reveal">Where I've built</h2>
+        <div class="lightning-container">
+            <svg viewBox="0 0 60 150" class="lightning-svg">
+                <path class="lightning-bolt" d="M35 0 L20 55 L35 55 L15 150 L45 70 L30 70 L50 0 Z"/>
+            </svg>
+        </div>
+    </div>
+    <div class="horiz-wrapper">
+        <div class="horiz-track">
+            <div class="exp-card"><div class="exp-year">2025 — PRESENT</div><div class="exp-company">Amazon Web Services</div><h3 class="exp-role">NDT Engineer</h3><p class="exp-desc">Perform Partial Discharge and Infrared inspections for Predictive Maintenance across IAD-East critical infrastructure. Execute UT and MT scans to identify subsurface anomalies in high-voltage environments.</p><div class="exp-tags"><span class="exp-tag">Ultrasonic Testing</span><span class="exp-tag">Partial Discharge</span><span class="exp-tag">Infrared</span><span class="exp-tag">TEV/Acoustic</span></div></div>
+            <div class="exp-card"><div class="exp-year">SUMMER 2025</div><div class="exp-company">The George Washington University</div><h3 class="exp-role">Machine Learning Researcher</h3><p class="exp-desc">Developed autonomous highway merging simulations using CARLA with LIDAR sensing, lane detection, and ego-vehicle state estimation. Designed environments with RoadRunner + UE5.</p><div class="exp-tags"><span class="exp-tag">CARLA</span><span class="exp-tag">Python</span><span class="exp-tag">UE5</span><span class="exp-tag">RoadRunner</span><span class="exp-tag">LIDAR</span></div></div>
+            <div class="exp-card"><div class="exp-year">SUMMER 2024</div><div class="exp-company">The Boeing Company</div><h3 class="exp-role">Payloads Interiors Intern</h3><p class="exp-desc">Facilitated production of PSUs and Placards. Collaborated with Teague on passenger experience innovation. Competed in the Design-athon for aircraft accessibility.</p><div class="exp-tags"><span class="exp-tag">LOPA</span><span class="exp-tag">Supply Chain</span><span class="exp-tag">CSOS</span><span class="exp-tag">Design-athon</span></div></div>
+            <div class="exp-card"><div class="exp-year">SUMMER 2023</div><div class="exp-company">The Boeing Company</div><h3 class="exp-role">Flight Test Engineer — 777X</h3><p class="exp-desc">Pre/post-flighted instrumentation data systems for Flight Test Plans. Led intern team on accelerometer verification and installation using XMAs & R.</p><div class="exp-tags"><span class="exp-tag">777X</span><span class="exp-tag">Flight Test</span><span class="exp-tag">Data Acquisition</span><span class="exp-tag">Accelerometers</span></div></div>
+            <div class="exp-card"><div class="exp-year">SUMMER 2022</div><div class="exp-company">The Boeing Company</div><h3 class="exp-role">Product Development Intern</h3><p class="exp-desc">R&D on collaborative robots in confined production spaces. Presented Hero's Aviation project to 600+ executives. NSBE Design Challenge — 2nd place.</p><div class="exp-tags"><span class="exp-tag">CATIA</span><span class="exp-tag">Azure DevOps</span><span class="exp-tag">Robotics</span><span class="exp-tag">NSBE</span></div></div>
+            <div class="exp-card"><div class="exp-year">SUMMER 2021</div><div class="exp-company">Schneider Electric</div><h3 class="exp-role">Supply Chain Learning Intern</h3><p class="exp-desc">Optimized warehouse management via WMS. Improved sustainability metrics through EMS analytics. Researched digital supply chain transformation.</p><div class="exp-tags"><span class="exp-tag">WMS</span><span class="exp-tag">EMS</span><span class="exp-tag">BI</span><span class="exp-tag">ERP</span></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ACADEMIA -->
+<section id="academia">
+    <div class="academia">
+        <div class="section-label reveal">03 — Academia</div>
+        <h2 class="section-title reveal">Education & Projects</h2>
+
+        <div class="tech-stack reveal">
+            <div class="tech-stack-title">Technical Stack</div>
+            <div class="tech-pills">
+                <span class="tech-pill">Python</span><span class="tech-pill">CARLA</span><span class="tech-pill">Blender</span>
+                <span class="tech-pill">UE5</span><span class="tech-pill">RoadRunner</span><span class="tech-pill">Linux</span>
+                <span class="tech-pill">R</span><span class="tech-pill">SolidWorks</span><span class="tech-pill">CATIA</span>
+                <span class="tech-pill">AutoCAD</span><span class="tech-pill">Inventor</span><span class="tech-pill">GitHub</span>
+                <span class="tech-pill">Jupyter</span><span class="tech-pill">VSCode</span><span class="tech-pill">Azure DevOps</span>
+            </div>
+        </div>
+
+        <h3 class="section-title reveal" style="font-size:1.5rem;">Academic Projects</h3>
+        <div class="projects-grid">
+            <!-- Bagel Slicer -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-bagel">
+                    <svg viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="40" fill="none" stroke="#f59e0b" stroke-width="12" opacity="0.7"/>
+                        <circle cx="100" cy="100" r="25" fill="none" stroke="#d97706" stroke-width="6" opacity="0.4"/>
+                        <line id="bagel-blade" x1="100" y1="30" x2="100" y2="170" stroke="var(--accent-teal)" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Manufacturing · MAE 2117</div>
+                    <h4 class="project-title">Bagel Slicer — Machining Project</h4>
+                    <p class="project-desc">Designed and manufactured a mechanical bagel slicer through full machining processes.</p>
+                    <a href="assets/pdfs/bagel-slicer.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Intel i7 Thermal -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-thermal">
+                    <svg viewBox="0 0 200 200">
+                        <rect x="70" y="70" width="60" height="60" rx="4" fill="none" stroke="var(--accent-purple)" stroke-width="2"/>
+                        <circle class="thermal-ring" cx="100" cy="100" r="20" fill="none" stroke="#ef4444" stroke-width="1.5" opacity="0.8"/>
+                        <circle class="thermal-ring" cx="100" cy="100" r="35" fill="none" stroke="#f97316" stroke-width="1.5" opacity="0.6"/>
+                        <circle class="thermal-ring" cx="100" cy="100" r="50" fill="none" stroke="#eab308" stroke-width="1.5" opacity="0.4"/>
+                        <circle class="thermal-ring" cx="100" cy="100" r="65" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.3"/>
+                        <circle class="thermal-ring" cx="100" cy="100" r="80" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.2"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Thermal Design · MAE 4149</div>
+                    <h4 class="project-title">Intel i7 Thermal Management</h4>
+                    <p class="project-desc">Thermal system design for Intel i7 processor cooling with heat sink optimization.</p>
+                    <a href="assets/pdfs/thermal-intel-i7.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Turboprop Engine -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-turbine">
+                    <svg viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="8" fill="var(--accent-cyan)"/>
+                        <g id="turbine-blades">
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8"/>
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8" transform="rotate(60 100 100)"/>
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8" transform="rotate(120 100 100)"/>
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8" transform="rotate(180 100 100)"/>
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8" transform="rotate(240 100 100)"/>
+                            <rect x="96" y="50" width="8" height="40" rx="4" fill="var(--accent-teal)" opacity="0.8" transform="rotate(300 100 100)"/>
+                        </g>
+                        <circle cx="100" cy="100" r="45" fill="none" stroke="var(--accent-cyan)" stroke-width="1" opacity="0.3" stroke-dasharray="4 4"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Propulsion · MAE 4163</div>
+                    <h4 class="project-title">Turboprop Engine Transmission</h4>
+                    <p class="project-desc">Mechanical system design for turboprop engine power transmission and gear reduction.</p>
+                    <a href="assets/pdfs/turboprop-transmission.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- CARLA Simulation -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-carla">
+                    <svg viewBox="0 0 200 200">
+                        <line x1="20" y1="140" x2="180" y2="140" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="10 5"/>
+                        <line x1="20" y1="160" x2="180" y2="160" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="10 5"/>
+                        <rect id="carla-car" x="30" y="143" width="30" height="14" rx="3" fill="var(--accent-purple)"/>
+                        <line class="lidar-ray" x1="60" y1="148" x2="90" y2="128" stroke="var(--accent-teal)" stroke-width="1" opacity="0.6"/>
+                        <line class="lidar-ray" x1="60" y1="150" x2="95" y2="140" stroke="var(--accent-teal)" stroke-width="1" opacity="0.6"/>
+                        <line class="lidar-ray" x1="60" y1="152" x2="90" y2="168" stroke="var(--accent-teal)" stroke-width="1" opacity="0.6"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Autonomous Systems · MAE 4151W</div>
+                    <h4 class="project-title">CARLA Highway Merging Simulation</h4>
+                    <p class="project-desc">Autonomous vehicle highway merging with LIDAR sensing, lane detection, and ego-vehicle state estimation.</p>
+                    <a href="assets/pdfs/carla-simulation.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- PWR Steam Generator -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-steam">
+                    <svg viewBox="0 0 200 200">
+                        <rect x="60" y="40" width="20" height="120" rx="3" fill="none" stroke="var(--accent-cyan)" stroke-width="2"/>
+                        <rect x="120" y="40" width="20" height="120" rx="3" fill="none" stroke="var(--accent-cyan)" stroke-width="2"/>
+                        <rect x="90" y="60" width="20" height="80" rx="3" fill="none" stroke="var(--accent-purple)" stroke-width="2"/>
+                        <circle class="steam-particle" cx="70" cy="150" r="3" fill="var(--accent-teal)"/>
+                        <circle class="steam-particle" cx="100" cy="130" r="3" fill="var(--accent-teal)"/>
+                        <circle class="steam-particle" cx="130" cy="145" r="3" fill="var(--accent-teal)"/>
+                        <circle class="steam-particle" cx="70" cy="100" r="2" fill="var(--accent-cyan)"/>
+                        <circle class="steam-particle" cx="130" cy="110" r="2" fill="var(--accent-cyan)"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Nuclear · MAE 4149</div>
+                    <h4 class="project-title">PWR Steam Generator Analysis</h4>
+                    <p class="project-desc">Pressurized Water Reactor steam generator thermal-hydraulic analysis.</p>
+                    <a href="assets/pdfs/heat-transfer-pwr.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Autonomous Ball Transport -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-robot">
+                    <svg viewBox="0 0 200 200">
+                        <line x1="60" y1="160" x2="60" y2="100" stroke="var(--accent-purple)" stroke-width="4" stroke-linecap="round"/>
+                        <line id="robot-arm" x1="60" y1="100" x2="120" y2="100" stroke="var(--accent-purple)" stroke-width="4" stroke-linecap="round"/>
+                        <circle id="robot-gripper" cx="120" cy="100" r="6" fill="none" stroke="var(--accent-teal)" stroke-width="2"/>
+                        <circle id="robot-ball" cx="120" cy="140" r="10" fill="var(--accent-gold)" opacity="0.8"/>
+                        <rect x="40" y="160" width="40" height="10" rx="2" fill="var(--text-muted)" opacity="0.5"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Capstone · MAE 4182</div>
+                    <h4 class="project-title">Autonomous Ball Transport</h4>
+                    <p class="project-desc">Team Driveshaft — autonomous robotic system for ball detection, pickup, and transport.</p>
+                    <a href="assets/pdfs/team-driveshaft.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Heat Transfer -->
+            <div class="project-card reveal">
+                <div class="project-animation" id="anim-heat">
+                    <svg viewBox="0 0 200 200">
+                        <rect x="30" y="80" width="140" height="40" rx="4" fill="none" stroke="var(--text-muted)" stroke-width="1.5"/>
+                        <path class="heat-wave" d="M40 100 Q50 85, 60 100 Q70 115, 80 100 Q90 85, 100 100" stroke="#ef4444" stroke-width="2" fill="none" opacity="0.8"/>
+                        <path class="heat-wave" d="M70 100 Q80 85, 90 100 Q100 115, 110 100 Q120 85, 130 100" stroke="#f97316" stroke-width="2" fill="none" opacity="0.6"/>
+                        <path class="heat-wave" d="M100 100 Q110 85, 120 100 Q130 115, 140 100 Q150 85, 160 100" stroke="#3b82f6" stroke-width="2" fill="none" opacity="0.5"/>
+                    </svg>
+                </div>
+                <div class="project-body">
+                    <div class="project-category">Thermal · MAE 3126</div>
+                    <h4 class="project-title">Heat Transfer Analysis</h4>
+                    <p class="project-desc">Data center cooling thermal analysis under ARPA-E research framework.</p>
+                    <a href="assets/pdfs/data-center-cooling.pdf" class="project-link" target="_blank">View Report <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PERSONAL -->
+<section id="personal">
+    <div class="section-label reveal">04 — Personal</div>
+    <h2 class="section-title reveal">Beyond engineering</h2>
+    <div class="interests-grid">
+        <div class="interest-card reveal"><div class="interest-icon">🤖</div><div class="interest-name">Robotics & Automation</div></div>
+        <div class="interest-card reveal"><div class="interest-icon">✈️</div><div class="interest-name">Aviation</div></div>
+        <div class="interest-card reveal"><div class="interest-icon">🏎️</div><div class="interest-name">Automotive & F1</div></div>
+        <div class="interest-card reveal"><div class="interest-icon">📈</div><div class="interest-name">Finance & Markets</div></div>
+        <div class="interest-card reveal"><div class="interest-icon">🧠</div><div class="interest-name">AI / ML</div></div>
+        <div class="interest-card reveal"><div class="interest-icon">⚽</div><div class="interest-name">Sports</div></div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+    <div class="section-label reveal">05 — Contact</div>
+    <h2 class="section-title reveal">Let's connect</h2>
+    <div class="contact-links reveal">
+        <a href="assets/pdfs/resume.pdf" class="contact-link resume-btn" target="_blank"><i class="fas fa-file-alt"></i> Resume</a>
+        <a href="mailto:abdelgadireltahir7@gmail.com" class="contact-link"><i class="fas fa-envelope"></i> Email</a>
+        <a href="https://linkedin.com/in/abdueltahir/" class="contact-link" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <a href="https://github.com/" class="contact-link" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+    </div>
+</section>
+
+<footer><p>© 2026 Abdu Eltahir. Built with Three.js, GSAP, Anime.js.</p></footer>
+
+<script>
+// ==========================================
+// INITIALIZATION
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    initHeroText();
+    initCursor();
+    initOrb();
+    initThemeToggle();
+    initShaderBackground();
+    initScrollAnimations();
+    initAcademiaAnimations();
+    initCardTilt();
+    initMagneticButtons();
+});
+
+// ==========================================
+// HERO TEXT (Split characters + "I" → "!" morph)
+// ==========================================
+function initHeroText() {
+    const firstName = 'ABDU';
+    const lastName = 'ELTAHIR';
+    const firstEl = document.getElementById('firstName');
+    const lastEl = document.getElementById('lastName');
+
+    firstName.split('').forEach((char, i) => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.textContent = char;
+        span.style.animationDelay = (3 + i * 0.08) + 's';
+        span.style.transform = 'translateY(30px)';
+        firstEl.appendChild(span);
+    });
+
+    lastName.split('').forEach((char, i) => {
+        const span = document.createElement('span');
+        if (char === 'I') {
+            span.className = 'char char-i';
+            span.innerHTML = '<span class="original-i">I</span><span class="exclaim">!</span>';
+        } else {
+            span.className = 'char';
+            span.textContent = char;
+        }
+        span.style.animationDelay = (3.4 + i * 0.08) + 's';
+        span.style.transform = 'translateY(30px)';
+        lastEl.appendChild(span);
+    });
+}
+
+// ==========================================
+// CUSTOM CURSOR
+// ==========================================
+function initCursor() {
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    if (!dot || !ring) return;
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    });
+
+    (function animateRing() {
+        rx += (mx - rx) * 0.08; ry += (my - ry) * 0.08;
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+        requestAnimationFrame(animateRing);
+    })();
+
+    document.querySelectorAll('a, button, .project-card, .exp-card, .interest-card, .theme-toggle, .contact-link').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
+    });
+}
+
+// ==========================================
+// INTERACTIVE ORB (spring physics)
+// ==========================================
+function initOrb() {
+    const orb = document.getElementById('orb');
+    if (!orb) return;
+    let orbX = window.innerWidth - 55, orbY = 80;
+    let velX = 0, velY = 0;
+    let targetX = orbX, targetY = orbY;
+    let isDragging = false;
+
+    orb.addEventListener('mousedown', e => { isDragging = true; orb.style.cursor = 'grabbing'; });
+    document.addEventListener('mousemove', e => {
+        if (isDragging) { targetX = e.clientX - 25; targetY = e.clientY - 25; }
+    });
+    document.addEventListener('mouseup', () => {
+        isDragging = false; orb.style.cursor = 'grab';
+        targetX = window.innerWidth - 55; targetY = 80;
+    });
+
+    (function animateOrb() {
+        const stiffness = 0.03, damping = 0.85;
+        velX += (targetX - orbX) * stiffness; velY += (targetY - orbY) * stiffness;
+        velX *= damping; velY *= damping;
+        orbX += velX; orbY += velY;
+        orb.style.left = orbX + 'px'; orb.style.top = orbY + 'px';
+        requestAnimationFrame(animateOrb);
+    })();
+}
+
+// ==========================================
+// THEME TOGGLE (dark/light with smooth morph)
+// ==========================================
+function initThemeToggle() {
+    const toggle = document.getElementById('themeToggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', () => {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        toggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    });
+}
+
+// ==========================================
+// THREE.JS SHADER GRADIENT BACKGROUND
+// ==========================================
+function initShaderBackground() {
+    if (typeof THREE === 'undefined') return;
+    const canvas = document.getElementById('shader-canvas');
+    if (!canvas) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const vertexShader = `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position, 1.0); }
+    `;
+
+    const fragmentShader = `
+        uniform float uTime;
+        uniform vec2 uResolution;
+        varying vec2 vUv;
+
+        vec3 palette(float t) {
+            vec3 a = vec3(0.024, 0.839, 0.627); // teal
+            vec3 b = vec3(0.545, 0.361, 0.965); // purple
+            vec3 c = vec3(0.925, 0.282, 0.600); // pink
+            vec3 d = vec3(0.024, 0.714, 0.831); // cyan
+            return a + b * cos(6.28318 * (c * t + d));
+        }
+
+        void main() {
+            vec2 uv = vUv;
+            float t = uTime * 0.15;
+            vec2 p = uv * 2.0 - 1.0;
+            p.x *= uResolution.x / uResolution.y;
+
+            float d = length(p);
+            float angle = atan(p.y, p.x);
+
+            float wave1 = sin(d * 3.0 - t * 2.0 + angle) * 0.5 + 0.5;
+            float wave2 = sin(d * 5.0 + t * 1.5 - angle * 2.0) * 0.5 + 0.5;
+            float wave3 = sin(p.x * 4.0 + t + p.y * 3.0) * 0.5 + 0.5;
+
+            float combined = wave1 * 0.4 + wave2 * 0.35 + wave3 * 0.25;
+
+            vec3 color = palette(combined + t * 0.1);
+            color *= 0.3; // Keep it subtle/calm
+            color += vec3(0.02, 0.02, 0.04); // dark base
+
+            gl_FragColor = vec4(color, 0.6);
+        }
+    `;
+
+    const uniforms = {
+        uTime: { value: 0 },
+        uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+    };
+
+    const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, transparent: true });
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    scene.add(new THREE.Mesh(geometry, material));
+
+    function animate() {
+        uniforms.uTime.value += 0.016;
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    });
+}
+
+// ==========================================
+// GSAP SCROLL ANIMATIONS
+// ==========================================
+function initScrollAnimations() {
+    if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Nav reveal
+    const nav = document.querySelector('nav');
+    ScrollTrigger.create({ start: 'top -100', onEnter: () => nav.classList.add('visible'), onLeaveBack: () => nav.classList.remove('visible') });
+
+    // Reveal elements
+    gsap.utils.toArray('.reveal').forEach(el => {
+        gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+        });
+    });
+
+    // Lightning bolt draw on scroll
+    gsap.to('.lightning-bolt', {
+        strokeDashoffset: 0, duration: 0.8, ease: 'power2.in',
+        scrollTrigger: { trigger: '.experience', start: 'top 60%', toggleActions: 'play none none reset' }
+    });
+
+    // "I" → "!" morph
+    const charI = document.querySelector('.char-i');
+    if (charI) {
+        ScrollTrigger.create({
+            trigger: '#about', start: 'top 30%',
+            onEnter: () => {
+                const orig = charI.querySelector('.original-i');
+                const excl = charI.querySelector('.exclaim');
+                if (orig && excl) {
+                    gsap.to(orig, { opacity: 0, y: -20, duration: 0.3 });
+                    excl.style.display = 'inline-block';
+                    gsap.fromTo(excl, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, delay: 0.2 });
+                }
+            },
+            onLeaveBack: () => {
+                const orig = charI.querySelector('.original-i');
+                const excl = charI.querySelector('.exclaim');
+                if (orig && excl) {
+                    gsap.to(orig, { opacity: 1, y: 0, duration: 0.3 });
+                    gsap.to(excl, { opacity: 0, duration: 0.2, onComplete: () => excl.style.display = 'none' });
+                }
+            }
+        });
+    }
+
+    // Horizontal scroll for experience
+    const track = document.querySelector('.horiz-track');
+    const wrapper = document.querySelector('.horiz-wrapper');
+    if (track && wrapper) {
+        const totalWidth = track.scrollWidth - window.innerWidth + 100;
+        gsap.to(track, {
+            x: -totalWidth, ease: 'none',
+            scrollTrigger: { trigger: wrapper, start: 'top top', end: () => '+=' + (totalWidth * 1.3),
+                scrub: 0.8, pin: true, anticipatePin: 1, invalidateOnRefresh: true }
+        });
+    }
+}
+
+// ==========================================
+// ANIME.JS ACADEMIA ANIMATIONS
+// ==========================================
+function initAcademiaAnimations() {
+    if (typeof anime === 'undefined') return;
+
+    // Bagel Slicer - rotating blade
+    anime({ targets: '#bagel-blade', rotate: [0, 360], duration: 3000, easing: 'linear', loop: true, transformOrigin: '100px 100px' });
+
+    // Thermal rings - pulsing outward
+    anime({ targets: '.thermal-ring', scale: [1, 1.15], opacity: [0.8, 0.1], duration: 2000, delay: anime.stagger(300), easing: 'easeOutSine', loop: true, direction: 'alternate' });
+
+    // Turbine blades - spinning
+    anime({ targets: '#turbine-blades', rotate: [0, 360], duration: 2000, easing: 'linear', loop: true, transformOrigin: '100px 100px' });
+
+    // CARLA car - moving along highway
+    anime({ targets: '#carla-car', translateX: [0, 120], duration: 4000, easing: 'easeInOutSine', loop: true, direction: 'alternate' });
+    anime({ targets: '.lidar-ray', opacity: [0.2, 0.8], duration: 800, delay: anime.stagger(200), easing: 'easeInOutSine', loop: true, direction: 'alternate' });
+
+    // Steam particles - floating up
+    anime({ targets: '.steam-particle', translateY: [-80, 0], opacity: [0, 1, 0], duration: 3000, delay: anime.stagger(500), easing: 'easeOutSine', loop: true });
+
+    // Robot arm - pick and place
+    const robotTimeline = anime.timeline({ loop: true });
+    robotTimeline
+        .add({ targets: '#robot-arm', rotate: [0, 30], duration: 1000, easing: 'easeInOutQuad', transformOrigin: '60px 100px' })
+        .add({ targets: '#robot-ball', translateY: [-40, 0], duration: 800, easing: 'easeInOutQuad' })
+        .add({ targets: '#robot-arm', rotate: [30, -10], duration: 1200, easing: 'easeInOutQuad', transformOrigin: '60px 100px' })
+        .add({ targets: '#robot-ball', translateY: [0, -40], duration: 800, easing: 'easeInOutQuad' });
+
+    // Heat waves - propagating
+    anime({ targets: '.heat-wave', translateX: [0, 30], opacity: [0.8, 0.2], duration: 2500, delay: anime.stagger(400), easing: 'easeInOutSine', loop: true });
+}
+
+// ==========================================
+// CARD TILT (3D perspective on hover)
+// ==========================================
+function initCardTilt() {
+    document.querySelectorAll('.project-card, .exp-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left, y = e.clientY - rect.top;
+            const cx = rect.width / 2, cy = rect.height / 2;
+            const rotX = (y - cy) / 20, rotY = (cx - x) / 20;
+            card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-5px) scale(1.01)`;
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+        });
+    });
+}
+
+// ==========================================
+// MAGNETIC BUTTONS
+// ==========================================
+function initMagneticButtons() {
+    document.querySelectorAll('.contact-link, .theme-toggle').forEach(btn => {
+        btn.addEventListener('mousemove', e => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px) scale(1.05)`;
+        });
+        btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+    });
+}
+</script>
+</body>
+</html>

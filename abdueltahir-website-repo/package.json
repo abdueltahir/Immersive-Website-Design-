@@ -1,0 +1,19 @@
+{
+  "name": "abdueltahir-portfolio",
+  "version": "3.0.0",
+  "description": "Award-winning interactive portfolio with shader gradients, scroll animations, and SVG project visualizations",
+  "scripts": {
+    "dev": "npx serve src/",
+    "build": "echo 'No build step — single HTML file'"
+  },
+  "dependencies": {
+    "animejs": "^3.2.2",
+    "gsap": "^3.12.5",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  },
+  "author": "Abdu Eltahir",
+  "license": "MIT"
+}

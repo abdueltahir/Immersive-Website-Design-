@@ -1,0 +1,32 @@
+/* Dark Mode (default) */
+:root, [data-theme="dark"] {
+    --bg: #0a0a12;
+    --bg-secondary: #0f0f1e;
+    --surface: rgba(15, 15, 30, 0.7);
+    --surface-border: rgba(139, 92, 246, 0.15);
+    --text: #e8e8f0;
+    --text-muted: #8888a0;
+    --accent-teal: #06d6a0;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-gold: #f59e0b;
+    --accent-cyan: #06b6d4;
+    --glass-bg: rgba(15, 15, 30, 0.6);
+    --glass-border: rgba(139, 92, 246, 0.2);
+    --glass-blur: 20px;
+    --nav-bg: rgba(10, 10, 18, 0.8);
+    --transition-theme: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Light Mode */
+[data-theme="light"] {
+    --bg: #f8f9fc;
+    --bg-secondary: #eef0f5;
+    --surface: rgba(255, 255, 255, 0.8);
+    --surface-border: rgba(139, 92, 246, 0.1);
+    --text: #1a1a2e;
+    --text-muted: #64648a;
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(139, 92, 246, 0.15);
+    --nav-bg: rgba(248, 249, 252, 0.85);
+}
