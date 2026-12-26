@@ -139,7 +139,7 @@ header.solid .mark { opacity: 1; }
 /* Portal entrance: the arched doorway, planked doors, straps and studs, all drawn as one glowing
    gradient outline (cream to orange to magenta) that fades into the background */
 /* the door: v5 silhouette, brown and beige gradients only, every edge melting into the page (no lines) */
-.door-wrap { filter: blur(9px); -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+.door-wrap { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.6'/%3E%3C/filter%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.72' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5 152V50A45 45 0 0 1 95 50V152Z' fill='url%28%23g%29' filter='url%28%23b%29'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.6'/%3E%3C/filter%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.72' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M5 152V50A45 45 0 0 1 95 50V152Z' fill='url%28%23g%29' filter='url%28%23b%29'/%3E%3C/svg%3E"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .arch-halo { position: absolute; inset: -2% -1.5% 0; border-radius: 999px 999px 0 0; background: #f4e0bb; }
 .arch-halo::after { content: ''; position: absolute; inset: -40px -60px 0; border-radius: inherit; background: radial-gradient(50% 50% at 50% 50%, rgba(232,202,144,.45), transparent 70%); z-index: -1; }
 [data-theme="dark"] .arch-halo { background: #8a6c4c; }
@@ -730,7 +730,8 @@ footer { background: var(--dark-block); color: var(--on-dark); padding: clamp(3r
 .study { --lime: #f6e7cc; --lime-d: #e9d2ad; --terra-t: #c98563; --terra-t2: #b97353; --trav: #e8dcc6; --trav-d: #cbbb9f; --clay: #c46e4b; --leaf: #6f7a4e; --leaf-d: #4d5735; --sky-a: #fde7c4; --sky-b: #f4c79a; }
 [data-theme="dark"] .study { --lime: #2f251b; --lime-d: #251c14; --terra-t: #5a3424; --terra-t2: #4c2b1d; --trav: #5a5043; --trav-d: #433b31; --clay: #7a3f28; --leaf: #3d4430; --leaf-d: #2b3022; --sky-a: #3a2d3a; --sky-b: #1d1a24; }
 .lib-view { background: var(--lime); }
-.obj { transition: opacity .7s; } .obj.ghost { opacity: 0; pointer-events: none; } .lib.zoomed .portal, .lib.zoomed .vignette { opacity: 0; } .portal, .vignette { transition: opacity .6s; }
+.lib-space, .lib-space .face, .lib-space .obj { pointer-events: none; } .lib-space .zone, .lib-space .zone *, .lib-space .globe-box { pointer-events: auto; } .lib-space .zone .spot, .lib-space .zone .m3d, .lib-space .z-books, .lib-space .z-books .stack2 { pointer-events: none; } .lib-space .z-books .slab { pointer-events: auto; }
+.obj { transition: opacity .7s; } .obj.ghost { opacity: 0; } .lib-space .obj.ghost, .lib-space .obj.ghost * { pointer-events: none !important; } .lib.zoomed .portal, .lib.zoomed .vignette { opacity: 0; } .portal, .vignette { transition: opacity .6s; }
 .f-back { background: radial-gradient(60% 50% at 50% 30%, rgba(255,255,255,.35), transparent 70%), var(--lime); }
 .f-left { background: linear-gradient(90deg, var(--lime) 0%, var(--lime-d) 100%); }
 .f-right { background: linear-gradient(90deg, var(--lime-d) 0%, var(--lime) 100%); }
@@ -1490,7 +1491,7 @@ var ZONES = {
   chair: { s: 1.9, k: 'The reading chair', t: 'Take a seat', p: 'Where the reading actually happens, next to the fire.' }
 };
 libView = document.getElementById('libView');
-var zone = null, Z = { x: 0, y: 0, z: 0 }, roomEl = document.getElementById('room');
+var zone = null, Z = { x: 0, y: 0, z: 0, s: 1, cx: 600, cy: 380 }, roomEl = document.getElementById('room');
 var ZDEPTH = { films: -560, music: -560, books: -150, globe: -235, chair: -60 };
 var ZMAG = { films: 2.05, music: 2.0, books: 1.75, globe: 2.0, chair: 1.45 };
 function zoneEl(z) { return document.querySelector('.zone[data-zone="' + z + '"]'); }
@@ -1501,7 +1502,9 @@ function zoomTo(z) {
   var x = el.offsetLeft + el.offsetWidth / 2, y = el.offsetTop + el.offsetHeight * (z === 'books' || z === 'globe' || z === 'chair' ? .55 : .45), zp = ZDEPTH[z];
   var m = ZMAG[z] * (innerWidth < 760 ? 1.1 : 1), d = 1000, O = { x: 600, y: 266 };
   var cx = (libView.clientWidth / 2 - ox) / k, cy = 380;
-  var tz = d - d / m - zp, tx = (cx - O.x) / m - x + O.x, ty = (cy - O.y) / m - y + O.y;
+  // the 3D move stops short of the camera (Chrome stops hit-testing a 3D layer once its plane passes the viewer); a flat 2D zoom does the rest
+  var s2 = 1, tz = d - d / m - zp; if (tz > 820) { tz = 820; var m3 = d / (d - (zp + tz)); s2 = m / m3; m = m3; }
+  var tx = (cx - O.x) / m - x + O.x, ty = (cy - O.y) / m - y + O.y; Z.cx = cx; Z.cy = cy;
   if (tz < 900) { // keep the near edges of the walls and floor outside the frame
     var mn = d / (d - tz), vl = -ox / k, vr = vl + libView.clientWidth / k;
     tx = Math.max(tx, (vr - O.x) / mn + O.x - 1200); tx = Math.min(tx, (vl - O.x) / mn + O.x);
@@ -1512,14 +1515,14 @@ function zoomTo(z) {
   document.querySelectorAll('#studyTabs [data-zone]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-zone') === z); });
   card.k.textContent = cfg.k; card.t.textContent = cfg.t; card.p.textContent = cfg.p; card.sw.style.setProperty('--c', z === 'globe' ? '#c29447' : z === 'chair' ? '#8b5e3c' : '#de9775');
   if (S[z]) showCat(z);
-  if (G && !reduce) G.to(Z, { x: tx, y: ty, z: tz, duration: 1.5, ease: 'expo.inOut' }); else { Z.x = tx; Z.y = ty; Z.z = tz; }
+  if (G && !reduce) G.to(Z, { x: tx, y: ty, z: tz, s: s2, duration: 1.5, ease: 'expo.inOut' }); else { Z.x = tx; Z.y = ty; Z.z = tz; Z.s = s2; }
 }
 function zoomOut() {
   var G = window.gsap; zone = null; roomEl.classList.remove('zoomed'); roomEl.className = roomEl.className.replace(/\bzoom-\w+/g, '').trim();
   document.querySelectorAll('#studyTabs [data-zone]').forEach(function (b) { b.classList.remove('on'); });
   document.querySelectorAll('#libSpace > .obj.ghost').forEach(function (o) { o.classList.remove('ghost'); });
   card.k.textContent = 'The study'; card.t.textContent = 'Pick a corner'; card.p.textContent = 'Click the TV, the book stack, the globe, the record shelf or the chair to walk over to it.';
-  if (G && !reduce) G.to(Z, { x: 0, y: 0, z: 0, duration: 1.3, ease: 'expo.inOut' }); else { Z.x = 0; Z.y = 0; Z.z = 0; }
+  if (G && !reduce) G.to(Z, { x: 0, y: 0, z: 0, s: 1, duration: 1.3, ease: 'expo.inOut' }); else { Z.x = 0; Z.y = 0; Z.z = 0; Z.s = 1; }
 }
 document.querySelectorAll('.zone[data-zone]').forEach(function (el) {
   var z = el.getAttribute('data-zone');
@@ -1722,7 +1725,7 @@ fitRoom(); addEventListener('resize', fitRoom);
 
 /* camera: dolly in on scroll (set by GSAP), and a gentle look-around with the pointer */
 window.__lib = { z: reduce ? 0 : -340, rx: 0, ry: 0, tx: 0, ty: 0 };
-var L = window.__lib;
+var L = window.__lib, libCamEl2 = document.getElementById('libCam');
 document.getElementById('room').addEventListener('pointermove', function (e) {
   var r = libView.getBoundingClientRect(); if (e.clientY > r.bottom) return;
   L.tx = ((e.clientX - r.left) / r.width - 0.5); L.ty = ((e.clientY - r.top) / r.height - 0.5);
@@ -1730,6 +1733,7 @@ document.getElementById('room').addEventListener('pointermove', function (e) {
 document.getElementById('room').addEventListener('pointerleave', function () { L.tx = 0; L.ty = 0; });
 (function cam() {
   var pf = zone ? 0.3 : 1; L.ry += (L.tx * 5 * pf - L.ry) * 0.06; L.rx += (-L.ty * 3 * pf - L.rx) * 0.06;
+  if (typeof Z !== 'undefined') { var kk = parseFloat(libView.style.getPropertyValue('--k')) || 1; libCamEl2.style.transform = Z.s === 1 ? '' : 'scale(' + kk + ') translate(' + (Z.cx * (1 - Z.s)).toFixed(1) + 'px,' + (Z.cy * (1 - Z.s)).toFixed(1) + 'px) scale(' + Z.s.toFixed(4) + ')'; }
   libSpace.style.transform = 'translate3d(' + (typeof Z !== 'undefined' ? Z.x.toFixed(1) + 'px,' + Z.y.toFixed(1) + 'px,' + (L.z + Z.z).toFixed(1) : '0px,0px,' + L.z.toFixed(1)) + 'px) rotateX(' + L.rx.toFixed(3) + 'deg) rotateY(' + L.ry.toFixed(3) + 'deg)';
   requestAnimationFrame(cam);
 })();
