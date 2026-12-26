@@ -1,0 +1,95 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'tools/**', '.github/workflows/publish.yml']
+  pull_request:
+    paths: ['site/**', 'tools/**', 'aws/**', '.github/workflows/publish.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+
+jobs:
+  # On a pull request this only tries the collection. On main it also saves the result.
+  covers:
+    name: Collect covers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      sha: ${{ steps.save.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Collect covers from Wikipedia
+        run: node tools/fetch-covers.mjs
+        env:
+          # Optional repository secret, sent only to Wikipedia. Without it, the site address is sent.
+          WIKI_CONTACT: ${{ secrets.WIKI_CONTACT }}
+      - name: Temporary check of the sign-in subject
+        run: |
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | node -e 'const t=JSON.parse(require("fs").readFileSync(0)).value;const c=JSON.parse(Buffer.from(t.split(".")[1],"base64url"));console.log("::notice title=Subject::"+c.sub+" aud="+c.aud)'
+      - name: Save new covers to the repository
+        id: save
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add site/assets/covers
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update study covers'
+            git push origin HEAD:main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  upload:
+    name: Upload to S3
+    needs: covers
+    # Nothing is uploaded until the AWS_ROLE_ARN repository variable exists.
+    if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: s3://abdueltahir.com
+      SITE: abdueltahir.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.covers.outputs.sha }}
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Upload files (never deletes anything in the bucket)
+        run: |
+          aws s3 cp site/ "$BUCKET/" --recursive --exclude index.html --exclude '*.glb' --cache-control 'public, max-age=3600'
+          aws s3 cp site/ "$BUCKET/" --recursive --exclude '*' --include '*.glb' --content-type model/gltf-binary --cache-control 'public, max-age=3600'
+          aws s3 cp site/index.html "$BUCKET/index.html" --content-type 'text/html; charset=utf-8' --cache-control no-cache
+      - name: Refresh CloudFront
+        if: vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+        run: aws cloudfront create-invalidation --distribution-id "$ID" --paths '/*'
+        env:
+          ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+      - name: Check the live site
+        run: |
+          for attempt in $(seq 1 20); do
+            for scheme in https http; do
+              if curl -fsSL --max-time 20 "$scheme://$SITE/" -o /tmp/live.html && cmp -s /tmp/live.html site/index.html; then
+                curl -fsSL --max-time 60 "$scheme://$SITE/assets/models/chair.glb" -o /dev/null
+                echo "::notice title=Live::$scheme://$SITE is serving this version"
+                exit 0
+              fi
+            done
+            sleep 15
+          done
+          echo "::error title=Live::The upload finished, but $SITE is not serving the new page yet. If the site uses CloudFront, check the CLOUDFRONT_DISTRIBUTION_ID variable."
+          exit 1
