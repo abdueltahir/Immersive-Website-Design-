@@ -161,6 +161,26 @@ header.solid .mark { opacity: 1; }
 [data-theme="dark"] .name h1 .row2 { color: #c99a6e; }
 .name .sub { margin-top: 1.4rem; display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap; }
 .name .sub span { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; padding: .45rem .7rem; background: var(--bg); border: 1px solid var(--rule); transition: var(--t); }
+/* ABDU photos: hovering (or tapping) a letter fills it with its photo, then the photo opens out into a tile.
+   The tile stands on the letter's baseline and never follows the cursor; the other letters step aside. */
+.name h1 .row::before, .name h1 .row::after { content: none; }
+.name h1 .row1 { z-index: 2; }
+.name .lt { position: relative; appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.name .row1.off .lt { pointer-events: none; }
+.name .lt-g { display: block; transition: transform .8s var(--ease); }
+.name .row1.on .lt-g { transform: translateX(calc(var(--dir, 0) * var(--step, 0px))); }
+.name .lt-t { --h: max(.77em, min(1.05em, 34svh)); --base: .06em; position: absolute; left: 50%; bottom: var(--base); height: var(--h); width: calc(var(--h) * var(--r)); transform: translateX(-50%); pointer-events: none; }
+.name .lt-t i { position: absolute; inset: 0; font-style: normal; background: var(--img) center / cover no-repeat; }
+.name .lt-t .fill { box-sizing: border-box; padding-top: calc(var(--h) - .8em + var(--base)); line-height: .8; text-align: center; color: transparent; -webkit-background-clip: text; background-clip: text; opacity: 0; transition: opacity .25s .3s; }
+.name .lt-t .full { clip-path: inset(50%); transition: clip-path .55s var(--ease); }
+.name .lt.show { z-index: 3; }
+.name .lt.show .fill { opacity: 1; transition: opacity .18s; }
+.name .lt.show .full { clip-path: inset(0); transition: clip-path .85s .14s var(--ease); }
+.name .lt:focus-visible { outline: 3px solid var(--pop2); outline-offset: 4px; }
+@media (max-width: 700px) {
+  .name .lt-t { --h: 2em; }
+  .name .lt-t.wide { --h: 1.5em; }
+}
 @media (max-width: 700px) {
   .door-wrap { width: 64vw; height: 56svh; }
   .name h1 { font-size: 25vw; } 
@@ -899,7 +919,7 @@ footer { background: var(--dark-block); color: var(--on-dark); padding: clamp(3r
       </div>
     </div>
     <div class="name" id="name">
-      <h1 aria-label="Abdu Eltahir"><span class="row row1" id="n1" aria-hidden="true"></span><span class="row row2" id="n2" aria-hidden="true"></span></h1>
+      <h1 aria-label="Abdu Eltahir"><span class="row row1" id="n1"></span><span class="row row2" id="n2" aria-hidden="true"></span></h1>
       <div class="sub" id="nameSub"><span>Mechanical &amp; Aerospace Engineer</span><span>Present — NDT Engineer, AWS</span></div>
     </div>
     <div class="corner c-bl">Index<br><b>01</b> About · <b>02</b> Experience · <b>03</b> Projects<br><b>04</b> Toolkit · <b>05</b> Study · <b>06</b> Contact</div>
@@ -1300,8 +1320,56 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 
 /* ---------- name + giant wordmark letters ---------- */
 function letters(el, text) { text.split('').forEach(function (c) { var s = document.createElement('span'); s.className = 'ch'; s.textContent = c; el.appendChild(s); }); }
-letters(document.getElementById('n1'), 'ABDU'); letters(document.getElementById('n2'), 'ELTAHIR');
+letters(document.getElementById('n2'), 'ELTAHIR');
 letters(document.getElementById('giant'), 'ELTAHIR');
+
+/* ---------- ABDU: each letter opens onto its own photo ---------- */
+(function () {
+  var row = document.getElementById('n1'), dir = 'assets/images/letters/', open = -1;
+  var PHOTOS = [
+    { c: 'A', src: 'a.jpg', r: 2 / 3, alt: 'Abdu in a black tuxedo at a formal event' },
+    { c: 'B', src: 'b.jpg', r: 3 / 2, alt: 'Abdu and four others above a long beach' },
+    { c: 'D', src: 'd.jpg', r: 2 / 3, alt: 'Studio portrait of Abdu in a grey jacket and tie' },
+    { c: 'U', src: 'u.jpg', r: 2 / 3, alt: 'Abdu in a graduation gown holding flowers' }
+  ];
+  var els = PHOTOS.map(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ch lt'; b.setAttribute('aria-label', p.c + '. Photo: ' + p.alt);
+    b.innerHTML = '<span class="lt-g">' + p.c + '</span><span class="lt-t' + (p.r > 1 ? ' wide' : '') + '" aria-hidden="true" style="--r:' + p.r + '"><i class="fill">' + p.c + '</i><i class="full"></i></span>';
+    row.appendChild(b); return b;
+  });
+  function load(i) {
+    var p = PHOTOS[i]; if (p.img) return;
+    p.img = new Image();
+    p.img.onload = function () { p.ok = true; els[i].querySelector('.lt-t').style.setProperty('--img', 'url("' + p.img.src + '")'); if (open === i) show(i); };
+    p.img.src = dir + p.src;
+  }
+  function show(i) {
+    open = i; if (i >= 0) load(i);
+    var on = i >= 0 && PHOTOS[i].ok;
+    els.forEach(function (b, k) { b.classList.toggle('show', on && k === i); b.style.setProperty('--dir', on ? Math.sign(k - i) : 0); });
+    row.classList.toggle('on', on);
+    if (on) row.style.setProperty('--step', Math.max(0, (els[i].querySelector('.lt-t').offsetWidth - els[i].offsetWidth) / 2 + els[i].offsetHeight * .05) + 'px');
+  }
+  els.forEach(function (b, i) {
+    var wasOpen = false;
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(i); });
+    b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && open === i) show(-1); });
+    b.addEventListener('pointerdown', function () { wasOpen = open === i; });
+    b.addEventListener('focus', function () { if (b.matches(':focus-visible')) show(i); });
+    b.addEventListener('blur', function () { if (open === i) show(-1); });
+    // Touch: tap opens, a second tap closes. A mouse is already showing the photo on hover.
+    b.addEventListener('click', function (e) { if (e.pointerType === 'touch' || e.pointerType === 'pen') show(wasOpen ? -1 : i); });
+  });
+  document.addEventListener('pointerdown', function (e) { if (open >= 0 && !e.target.closest('.lt')) show(-1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open >= 0) show(-1); });
+  addEventListener('scroll', function () {
+    var past = scrollY > innerHeight * .12;
+    row.classList.toggle('off', past); if (past && open >= 0) show(-1);
+  }, { passive: true });
+  function all() { PHOTOS.forEach(function (p, i) { load(i); }); }
+  if (document.readyState === 'complete') all(); else addEventListener('load', all);
+})();
 
 /* ---------- theme ---------- */
 var themeBtn = document.getElementById('themeBtn'), themeLbl = document.getElementById('themeLbl');
