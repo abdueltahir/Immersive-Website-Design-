@@ -143,8 +143,8 @@ async function hdCovers() {
       asked++; await sleep(3200); // Apple allows about 20 searches a minute
       const res = await fetch(`https://itunes.apple.com/search?${q}`, { headers: HEADERS, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const hit = pick((await res.json()).results || [], it);
-      if (!hit || !hit.artworkUrl100) { notes.push(`${it.t}: no confident match`); continue; }
+      const results = (await res.json()).results || [], hit = pick(results, it);
+      if (!hit || !hit.artworkUrl100) { notes.push(`${it.t}: no confident match among ${results.length} [${results.slice(0, 3).map((r) => `${r.trackName || r.collectionName} / ${r.artistName} / ${(r.releaseDate || '').slice(0, 4)}`).join('; ')}]`); continue; }
       const url = hit.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/, '/1620x1620bb.jpg');
       const img = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(30000) });
       if (!img.ok || !/^image\//.test(img.headers.get('content-type') || '')) throw new Error(`image HTTP ${img.status}`);
