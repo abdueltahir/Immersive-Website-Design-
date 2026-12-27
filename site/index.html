@@ -425,6 +425,7 @@ section { position: relative; padding: clamp(4.5rem, 9vw, 8rem) var(--pad); tran
 .lbx.on { display: block; }
 .lbx-bg { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; transition: opacity .5s var(--ease); }
 .lbx.vis .lbx-bg { opacity: 1; }
+@media (hover: none), (max-width: 800px) { .lbx-bg { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent); } }
 .lbx-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(1.5rem, 4vw, 4rem); perspective: 1800px; pointer-events: none; padding-right: 0; }
 @media (min-width: 1101px) { .lbx-stage { padding-right: 400px; } }
 .lbx-stage > * { pointer-events: auto; }
@@ -1248,6 +1249,17 @@ function bigScale(kind, dm) {
 }
 function centreOf(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 function lockScroll(on) { if (window.__lenis) { on ? window.__lenis.stop() : window.__lenis.start(); } document.documentElement.style.overflow = on ? 'hidden' : ''; }
+/* the opened view swaps in the large cover (about 1080 px) when the collection has one; the room and lists keep the light ones */
+var HDI = null;
+function hdUpgrade(kind, i) {
+  var key = kind.charAt(0) + i, go = function () {
+    if (!HDI || !HDI[key] || !lbxState) return; var src = 'assets/covers/hd/' + key + '.jpg', im = new Image();
+    im.onload = function () { if (!lbxState || lbxState.kind !== kind) return; lbxStage.querySelectorAll('img.real[data-cov="' + kind + '-' + i + '"]').forEach(function (x) { x.src = src; x.style.display = ''; }); };
+    im.src = src;
+  };
+  if (HDI) return go(); HDI = {};
+  fetch('assets/covers/hd/index.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) { HDI = d || {}; go(); }).catch(function () {});
+}
 function openItem(kind, i) {
   if (lbxState) return;
   var it = S[kind][i], slot = itemEl(kind, i), G = window.gsap;
@@ -1258,6 +1270,7 @@ function openItem(kind, i) {
     lbxInfo.innerHTML = infoHTML(kind, it, i);
     var from = slot.getBoundingClientRect(); slot.classList.remove('pull'); slot.classList.add('out');
     if (kind === 'music') buildPlayer(it, i, from); else buildBook(kind, it, i, from);
+    hdUpgrade(kind, i);
     requestAnimationFrame(function () { lbx.classList.add('vis'); });
     slot.style.visibility = 'hidden';
   }, reduce ? 0 : 320);
@@ -1351,7 +1364,7 @@ function switchRecord(dir, j) {
   itemEl('music', lbxState.i).style.visibility = ''; itemEl('music', lbxState.i).classList.remove('out');
   lbxState.i = ni; lbxState.slot = itemEl('music', ni); lbxState.slot.classList.add('out'); lbxState.slot.style.visibility = 'hidden';
   lbxInfo.innerHTML = infoHTML('music', it, ni);
-  var swap = function () { sl.style.background = it.c; sl.innerHTML = coverHTML('music', it, ni); loadDisc(it, ni, sl.getBoundingClientRect()); };
+  var swap = function () { sl.style.background = it.c; sl.innerHTML = coverHTML('music', it, ni); loadDisc(it, ni, sl.getBoundingClientRect()); hdUpgrade('music', ni); };
   if (use3D()) { window.__P3D.eject().then(swap); return; }
   if (G && !reduce) G.to(disc, { y: -420, rotation: 90, duration: .5, ease: 'power2.in', onComplete: function () { G.set(disc, { clearProps: 'all' }); swap(); } }); else swap();
 }
@@ -1612,10 +1625,21 @@ function chrome() {
 let glOn = false; addEventListener('scroll', () => { if (!glOn) chrome(); }, { passive: true }); addEventListener('resize', chrome); chrome();
 
 let started = false;
-new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; start().catch((e) => { console.warn('study', e); walk.classList.add('no-gl'); }); } }, { rootMargin: '1400px 0px' }).observe(walk);
+const boot = (cv) => start(cv).catch((e) => { console.warn('study', e); walk.classList.add('no-gl'); });
+new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; boot(canvas); } }, { rootMargin: '1400px 0px' }).observe(walk);
 
-async function start() {
+async function start(canvas) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Safari can drop a page's graphics memory (most often while a title is open on a phone). Wait for it to come
+  // back, and if it doesn't, rebuild the room on a fresh canvas instead of leaving a blank stage.
+  let lost = false, dead = false, rebuildT = 0, unhook = [];
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; clearTimeout(rebuildT); rebuildT = setTimeout(rebuild, 1500); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; clearTimeout(rebuildT); });
+  function rebuild() {
+    if (!lost || dead) return; dead = true; unhook.forEach((f) => f()); try { R.dispose(); } catch (e) {}
+    const fresh = canvas.cloneNode(false); canvas.replaceWith(fresh); walk.classList.remove('ready'); boot(fresh);
+  }
+  const lbxEl = document.getElementById('lbx');
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), scene = new T.Scene();
@@ -1853,6 +1877,7 @@ async function start() {
   let tracks = [], Wd = 1, Hd = 1, phone = false;
   let dpr = 1, sized = '';
   function layout() {
+    if (dead) return;
     Wd = stage.clientWidth; Hd = stage.clientHeight; phone = Wd <= 800;
     if (!dpr || sized === '') dpr = Math.min(devicePixelRatio || 1, phone ? 1.3 : 1.6);
     const key = Wd + 'x' + Hd + '@' + dpr; if (key !== sized) { sized = key; cam.aspect = Wd / Hd; cam.fov = Wd / Hd < .8 ? 62 : 46; cam.updateProjectionMatrix(); R.setPixelRatio(dpr); R.setSize(Wd, Hd, false); }
@@ -1866,7 +1891,7 @@ async function start() {
     const slope = (j, c) => { if (j <= 0 || j >= n - 1) return 0; const d0 = (k[j].v[c] - k[j - 1].v[c]) / (k[j].y - k[j - 1].y), d1 = (k[j + 1].v[c] - k[j].v[c]) / (k[j + 1].y - k[j].y); return d0 * d1 <= 0 ? 0 : 2 * d0 * d1 / (d0 + d1); };
     const t2 = t * t, t3 = t2 * t; for (let c = 0; c < 7; c++) val[c] = (2 * t3 - 3 * t2 + 1) * a.v[c] + (t3 - 2 * t2 + t) * h * slope(i, c) + (3 * t2 - 2 * t3) * b.v[c] + (t3 - t2) * h * slope(i + 1, c); return val;
   }
-  new ResizeObserver(layout).observe(walk); addEventListener('load', layout); layout();
+  const ro = new ResizeObserver(layout); ro.observe(walk); unhook.push(() => ro.disconnect()); addEventListener('load', layout); layout();
 
   /* ----- pointing and clicking in the room ----- */
   const ray = new T.Raycaster(), pt = new T.Vector2(); let over = null, lastAim = 0;
@@ -1880,15 +1905,15 @@ async function start() {
   canvas.addEventListener('click', (e) => { const t = target(aim(e)); if (t && t.kind && window.__study) window.__study.open(t.kind, t.i); });
 
   /* ----- covers arrive later: repaint the textures ----- */
-  let coverT = 0; document.addEventListener('study-cover', () => { clearTimeout(coverT); coverT = setTimeout(() => { drawStrip(); drawSleeves(); drawTV(Math.max(0, tvI)); }, 120); });
+  let coverT = 0; document.addEventListener('study-cover', () => { if (dead) return; clearTimeout(coverT); coverT = setTimeout(() => { drawStrip(); drawSleeves(); drawTV(Math.max(0, tvI)); }, 120); });
   if (document.fonts) document.fonts.ready.then(() => { drawStrip(); drawSleeves(); drawTV(Math.max(0, tvI)); });
 
   /* ----- each frame ----- */
   let visible = true, prev = performance.now(), slow = 0; glOn = true;
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) prev = performance.now(); }, { rootMargin: '200px 0px' }).observe(stage);
+  const vio = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) prev = performance.now(); }, { rootMargin: '200px 0px' }); vio.observe(stage); unhook.push(() => vio.disconnect());
   const look = new T.Vector3();
   function frame() {
-    if (!visible) return; chrome();
+    if (dead) return; chrome(); if (!visible || lost || lbxEl.classList.contains('on')) { prev = performance.now(); return; } // nothing to draw behind an open title
     const now = performance.now(), raw = (now - prev) / 1000, dt = Math.min(.05, raw); prev = now; const t = now / 1000;
     if (raw > .028 && raw < .2 && now > 3000) { if (++slow > 45 && dpr > .75) { dpr = Math.max(.75, dpr * .85); slow = 0; layout(); } } else slow = Math.max(0, slow - 1);
     const v = sample(-walk.getBoundingClientRect().top);
@@ -1907,7 +1932,7 @@ async function start() {
     books.forEach((b, i) => { const on = over && over.kind === 'books' && over.i === i; b.m.position.x += ((on ? .05 : ((i * 37) % 9 - 4) * .006) - b.m.position.x) * Math.min(1, dt * 10); });
     R.render(scene, cam);
   }
-  if (window.gsap && window.gsap.ticker) window.gsap.ticker.add(frame); else (function loop() { requestAnimationFrame(loop); frame(); })();
+  if (window.gsap && window.gsap.ticker) { window.gsap.ticker.add(frame); unhook.push(() => window.gsap.ticker.remove(frame)); } else (function loop() { if (dead) return; requestAnimationFrame(loop); frame(); })();
   requestAnimationFrame(() => walk.classList.add('ready'));
 }
 </script>
