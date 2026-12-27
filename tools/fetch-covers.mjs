@@ -106,7 +106,7 @@ if (problems.length) annotate('warning', problems.join('; '));
 // The list of ready files is hd/index.json, which the page reads before asking for one.
 // ---------------------------------------------------------------------------
 const HD = new URL('hd/', DIR), HD_INDEX = new URL('index.json', HD);
-const MEDIA = { b: ['ebook', 'ebook'], f: ['movie', 'movie'], m: ['music', 'album'] };
+const MEDIA = { b: ['ebook', 'ebook'], f: ['movie', ''], m: ['music', 'album'] };
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 function readStudy() {
   const html = readFileSync(PAGE, 'utf8'), m = html.match(/window\.STUDY = (\{[\s\S]*?\n\});/);
@@ -138,7 +138,7 @@ async function hdCovers() {
   for (const [key, title] of Object.entries(titles)) {
     if (have.has(title) || !study[key]) continue;
     const it = study[key], [media, entity] = MEDIA[key[0]];
-    const q = new URLSearchParams({ term: `${it.t.replace(/ OST$/, '')} ${key[0] === 'f' ? '' : it.a}`.trim(), media, entity, limit: '15', country: 'US' });
+    const q = new URLSearchParams({ term: `${it.t.replace(/ OST$/, '')} ${key[0] === 'f' ? '' : it.a}`.trim(), media, limit: '15', country: 'US' }); if (entity) q.set('entity', entity);
     try {
       asked++; await sleep(3200); // Apple allows about 20 searches a minute
       const res = await fetch(`https://itunes.apple.com/search?${q}`, { headers: HEADERS, signal: AbortSignal.timeout(20000) });
