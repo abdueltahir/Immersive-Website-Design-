@@ -132,6 +132,7 @@ header.solid .mark { opacity: 1; }
 .corner b { color: var(--ink); font-weight: 500; }
 .c-bl { left: var(--pad); bottom: 1.6rem; } .c-br { right: var(--pad); bottom: 1.6rem; text-align: right; }
 .c-bc { left: 50%; bottom: 1.6rem; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.tap-cue { display: none; white-space: nowrap; color: var(--ink); } @media (hover: none) { .tap-cue { display: block; } }
 .c-bc i { width: 1px; height: 38px; background: var(--rule); position: relative; overflow: hidden; }
 .c-bc i::after { content: ''; position: absolute; left: 0; top: -100%; width: 100%; height: 100%; background: var(--ink); animation: cue 2s var(--ease) infinite; }
 @keyframes cue { 0% { top: -100%; } 60%,100% { top: 100%; } }
@@ -689,7 +690,7 @@ footer { background: var(--dark-block); color: var(--on-dark); padding: clamp(3r
       <div class="sub" id="nameSub"><span>Mechanical &amp; Aerospace Engineer</span><span>Present — NDT Engineer, AWS</span></div>
     </div>
     <div class="corner c-bl">Index<br><b>01</b> About · <b>02</b> Experience · <b>03</b> Projects<br><b>04</b> Toolkit · <b>05</b> Study · <b>06</b> Contact</div>
-    <div class="corner c-bc">Scroll to enter<i></i></div>
+    <div class="corner c-bc"><span class="tap-cue">Tap the letters of ABDU</span>Scroll to enter<i></i></div>
     <div class="corner c-br">Flight test · NDT<br>Autonomy · Thermal<br><b>Est. 2021</b></div>
   </div>
 </section>
@@ -1089,14 +1090,15 @@ letters(document.getElementById('giant'), 'ELTAHIR');
     if (on) row.style.setProperty('--step', Math.max(0, (els[i].querySelector('.lt-t').offsetWidth - els[i].offsetWidth) / 2 + els[i].offsetHeight * .05) + 'px');
   }
   els.forEach(function (b, i) {
-    var wasOpen = false;
+    var wasOpen = false, finger = false;
     b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(i); });
     b.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && open === i) show(-1); });
-    b.addEventListener('pointerdown', function () { wasOpen = open === i; });
+    b.addEventListener('pointerdown', function (e) { wasOpen = open === i; finger = e.pointerType !== 'mouse'; });
     b.addEventListener('focus', function () { if (b.matches(':focus-visible')) show(i); });
     b.addEventListener('blur', function () { if (open === i) show(-1); });
     // Touch: tap opens, a second tap closes. A mouse is already showing the photo on hover.
-    b.addEventListener('click', function (e) { if (e.pointerType === 'touch' || e.pointerType === 'pen') show(wasOpen ? -1 : i); });
+    // The press decides which it was: Safari can send click without a pointerType.
+    b.addEventListener('click', function () { if (finger) show(wasOpen ? -1 : i); finger = false; });
   });
   document.addEventListener('pointerdown', function (e) { if (open >= 0 && !e.target.closest('.lt')) show(-1); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open >= 0) show(-1); });
