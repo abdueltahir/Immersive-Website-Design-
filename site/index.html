@@ -219,16 +219,15 @@ section { position: relative; padding: clamp(4.5rem, 9vw, 8rem) var(--pad); tran
 /* an open tile grows along its photo's long side: A, D and U get taller, B gets wider */
 .print-grid[data-open="0"] { --r1: 2.4fr; } .print-grid[data-open="1"] { --c2: 2.4fr; }
 .print-grid[data-open="2"], .print-grid[data-open="3"] { --r2: 2.4fr; }
-.print { position: relative; overflow: hidden; appearance: none; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.45) brightness(1.05); mix-blend-mode: multiply; transition: transform 1.2s var(--ease); }
-.print .ph { filter: none; mix-blend-mode: normal; z-index: 1; object-position: 50% 35%; clip-path: inset(100% 0 0 0); transform: scale(1.12); transition: clip-path .7s var(--ease), transform 1.2s var(--ease); }
+.print { position: relative; overflow: hidden; container-type: size; appearance: none; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.print img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.print .ph { z-index: 1; object-position: 50% 35%; clip-path: inset(100% 0 0 0); transform: scale(1.12); transition: clip-path .7s var(--ease), transform 1.2s var(--ease); }
 .print.open .ph { clip-path: inset(0); transform: none; }
 .print:focus-visible { outline: 3px solid var(--pop2); outline-offset: -3px; z-index: 2; }
 .when-tap { display: none; } @media (hover: none) { .when-tap { display: inline; } .when-hover { display: none; } }
 .print:nth-child(1) { background: var(--p-blue); } .print:nth-child(2) { background: var(--p-terra); } .print:nth-child(3) { background: var(--p-gold); } .print:nth-child(4) { background: var(--p-green); }
-.print .alt { position: absolute; inset: 0; display: none; align-items: flex-end; padding: 8%; }
-.noimg .print img:not(.ph) { display: none; } .noimg .print .alt { display: flex; }
-.alt span { font-weight: 900; font-stretch: 62%; font-size: clamp(4rem, 12vw, 10rem); line-height: .8; color: var(--p-white); }
+.print .alt { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 8%; }
+.alt span { font-weight: 900; font-stretch: 62%; font-size: clamp(4rem, 12vw, 10rem); font-size: 58cqmin; line-height: .8; color: var(--p-white); }
 .print:nth-child(3) .alt span { color: var(--p-umber); }
 .label { margin-top: 1.1rem; border-left: 3px solid var(--blue); padding: .2rem 0 .2rem 1rem; font-size: .88rem; max-width: 26rem; }
 .label strong { font-weight: 800; } .label em { font-family: var(--serif); font-size: 1.1em; }
@@ -707,12 +706,12 @@ footer { background: var(--dark-block); color: var(--on-dark); padding: clamp(3r
   <div class="about-grid">
     <div class="prints">
       <div class="print-grid" id="prints">
-        <button type="button" class="print" aria-label="Self-portrait. Show photo: Abdu in a black tuxedo at a formal event"><img src="assets/images/headshot-bw.jpg" alt=""><span class="alt"><span>A</span></span><img class="ph" src="assets/images/letters/a.jpg" alt=""></button>
-        <button type="button" class="print" aria-label="Self-portrait. Show photo: Abdu and four others above a long beach"><img src="assets/images/headshot-bw.jpg" alt=""><span class="alt"><span>B</span></span><img class="ph" src="assets/images/letters/b.jpg" alt=""></button>
-        <button type="button" class="print" aria-label="Self-portrait. Show photo: Studio portrait of Abdu in a grey jacket and tie"><img src="assets/images/headshot-bw.jpg" alt=""><span class="alt"><span>D</span></span><img class="ph" src="assets/images/letters/d.jpg" alt=""></button>
-        <button type="button" class="print" aria-label="Self-portrait. Show photo: Abdu in a graduation gown holding flowers"><img src="assets/images/headshot-bw.jpg" alt=""><span class="alt"><span>U</span></span><img class="ph" src="assets/images/letters/u.jpg" alt=""></button>
+        <button type="button" class="print" aria-label="Show photo: Abdu in a black tuxedo at a formal event"><span class="alt"><span>A</span></span><img class="ph" src="assets/images/letters/a.jpg" alt=""></button>
+        <button type="button" class="print" aria-label="Show photo: Abdu and four others above a long beach"><span class="alt"><span>B</span></span><img class="ph" src="assets/images/letters/b.jpg" alt=""></button>
+        <button type="button" class="print" aria-label="Show photo: Studio portrait of Abdu in a grey jacket and tie"><span class="alt"><span>D</span></span><img class="ph" src="assets/images/letters/d.jpg" alt=""></button>
+        <button type="button" class="print" aria-label="Show photo: Abdu in a graduation gown holding flowers"><span class="alt"><span>U</span></span><img class="ph" src="assets/images/letters/u.jpg" alt=""></button>
       </div>
-      <div class="label rv"><strong>Abdu Eltahir</strong>, <em>Self-Portrait in Four Colourways</em>, 2026<span class="mono"><span class="when-hover">Hover over</span><span class="when-tap">Tap</span> a portrait to see the photo behind it</span></div>
+      <div class="label rv"><strong>Abdu Eltahir</strong>, <em>Self-Portrait in Four Colourways</em>, 2026<span class="mono"><span class="when-hover">Hover over</span><span class="when-tap">Tap</span> a letter to see the photo behind it</span></div>
     </div>
     <div class="about-text">
       <p class="lead rv">“I work where getting it right isn't optional.”</p>
@@ -1054,14 +1053,9 @@ themeBtn.addEventListener('click', function () {
 });
 syncTheme();
 
-/* ---------- portrait fallback ---------- */
-var prints = document.getElementById('prints'), pimg = prints.querySelector('img');
-pimg.addEventListener('error', function () { prints.classList.add('noimg'); });
-if (pimg.complete && pimg.naturalWidth === 0) prints.classList.add('noimg');
-
 /* ---------- self-portrait tiles: each opens onto its own photo, on hover, tap or keyboard focus ---------- */
 (function () {
-  var tiles = [].slice.call(prints.querySelectorAll('.print')), open = -1;
+  var prints = document.getElementById('prints'), tiles = [].slice.call(prints.querySelectorAll('.print')), open = -1;
   function show(i) {
     open = i;
     tiles.forEach(function (t, k) { t.classList.toggle('open', k === i); });
